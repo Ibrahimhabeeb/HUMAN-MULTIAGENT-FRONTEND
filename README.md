@@ -1,38 +1,28 @@
 # Secure Coding Room — Frontend
 
-This repository contains the React and TypeScript interface for the Secure Coding Room study. For a local run, the backend must be running in a separate terminal first.
+The frontend is the study interface. Start the backend first by following the [backend README](../backend/README.md), then run the frontend in a second terminal.
 
-## Start the project locally (Windows)
-
-### Prerequisites
+## Requirements
 
 - Node.js 24 (includes npm)
-- The sibling `code/backend` repository, with its dependencies installed and backend running; see the [backend README](../backend/README.md)
+- The backend installed and running at `http://127.0.0.1:8000`
 
-### 1. Install frontend dependencies
+## Install and start (Windows)
 
-Open PowerShell in this repository (`code/human-agent-frontend`) and run:
+Open PowerShell in this repository (`code/human-agent-frontend`). Install the dependencies:
 
 ```powershell
 npm ci
 ```
 
-This installs the exact dependency versions recorded in `package-lock.json`. It is normally needed only for the first setup, or after the lockfile changes.
-
-### 2. Start the frontend
+Start the development server:
 
 ```powershell
 npm run dev
 ```
 
-Leave this window running and open **http://127.0.0.1:5001** in a browser. The development server forwards `/api` requests to the backend at `http://127.0.0.1:8000` automatically, so no frontend API key or separate API URL configuration is needed.
+Leave this terminal running and open **http://127.0.0.1:5001** in a browser. The frontend forwards `/api` requests to the backend automatically; no API key is needed in the frontend.
 
-If the page cannot connect to the API, confirm the backend terminal is still running and visit `http://127.0.0.1:8000/ready` to check that it is ready.
+If the page cannot connect, check that the backend is running and visit `http://127.0.0.1:8000/ready`.
 
-## Stop
-
-Press `Ctrl+C` in the frontend terminal. Stop the backend separately with `Ctrl+C` in its terminal.
-
-## Hosted deployment
-
-The frontend is served by Caddy in the production Docker Compose setup. Domain, HTTPS and deployment steps are documented in the [backend deployment guide](../backend/DEPLOYMENT.md).
+Press `Ctrl+C` in the terminal to stop the frontend.
