@@ -1,99 +1,38 @@
-# Secure Coding Room: frontend
+# Secure Coding Room — Frontend
 
-The React study interface for comparing an agent team with a single assistant during secure coding tasks.
-It provides the study screens, Monaco editor, chat, approvals and shared security state.
+This repository contains the React and TypeScript interface for the Secure Coding Room study. For a local run, the backend must be running in a separate terminal first.
 
-## Study Sessions
+## Start the project locally (Windows)
 
-`src/api/client.ts` creates a random backend session and keeps its token under
-`secure-coding-room.session` in `sessionStorage`, not cookies or localStorage. Every study/workspace/chat/approval
-request sends `X-Session-Token`. The backend resolves the participant from that token.
+### Prerequisites
 
-Refresh reuses the tab's token. An expired token returns to a fresh Start screen; mutating requests are not
-automatically replayed. Finish and Restart replace the revoked token with a fresh one, without deleting saved
-participant data. Pending setup remains memory-only until consent. The questionnaire's unsubmitted answers
-remain component state and are not autosaved.
+- Node.js 24 (includes npm)
+- The sibling `code/backend` repository, with its dependencies installed and backend running; see the [backend README](../backend/README.md)
 
-Open a fresh study tab for a new participant. Browsers can copy sessionStorage when duplicating existing tabs.
+### 1. Install frontend dependencies
 
-## Local development
+Open PowerShell in this repository (`code/human-agent-frontend`) and run:
 
-Use Node.js 24 and the sibling `../backend` project:
-
-```sh
+```powershell
 npm ci
+```
+
+This installs the exact dependency versions recorded in `package-lock.json`. It is normally needed only for the first setup, or after the lockfile changes.
+
+### 2. Start the frontend
+
+```powershell
 npm run dev
 ```
 
-Vite listens on port 5001 and proxies `/api` to `http://127.0.0.1:8000`.
-Set `API_URL` in the Vite process environment to change that development proxy target.
-Backend setup is documented in `../backend/README.md`.
+Leave this window running and open **http://127.0.0.1:5001** in a browser. The development server forwards `/api` requests to the backend at `http://127.0.0.1:8000` automatically, so no frontend API key or separate API URL configuration is needed.
 
-## Linux VPS hosting
+If the page cannot connect to the API, confirm the backend terminal is still running and visit `http://127.0.0.1:8000/ready` to check that it is ready.
 
-Follow [the backend deployment guide](../backend/DEPLOYMENT.md) for Compose, PostgreSQL, backend configuration,
-backups and runner isolation. The deployment layout keeps `backend/` and `human-agent-frontend/` side by side.
-The backend Compose project builds this image with context `../human-agent-frontend` and provides the API
-on the internal service name `api`, port 8000.
+## Stop
 
-`Dockerfile` builds the locked dependencies with Node.js 24 (`npm ci`) and serves only the resulting `dist/`
-using Caddy 2. Vite's development and preview servers are not used in production. `.dockerignore` allows only
-the build inputs; local secrets, Git metadata, dependency folders, tests and staging backups stay out of the context.
+Press `Ctrl+C` in the frontend terminal. Stop the backend separately with `Ctrl+C` in its terminal.
 
-Configure these environment variables on the Caddy service at runtime:
+## Hosted deployment
 
-| Variable | Example | Purpose |
-| --- | --- | --- |
-| `DOMAIN` | `study.example.org` | Public hostname only, without a scheme or path |
-| `TLS_EMAIL` | `researcher@example.org` | Email used for automatic HTTPS certificate management |
-
-Point the hostname's DNS records at the VPS and allow inbound TCP ports 80 and 443 for HTTPS and certificate
-issuance. Persist Caddy's `/data` and `/config` with Compose volumes. Publish only the proxy's ports 80 and 443;
-the API and database remain on the internal Compose network. Caddy's admin endpoint is disabled.
-
-The browser always calls same-origin `/api`; no frontend API hostname, `VITE_*` secret or model key is needed.
-Caddy strips `/api`, forwards the session request and response headers, and flushes streamed chat responses
-immediately. Request bodies are limited to 2 MB. API responses, the index and other static entry files use
-`Cache-Control: no-store`; fingerprinted `/assets/*` files use a one-year immutable cache policy. Missing assets
-return an error rather than the application's HTML. Other paths fall back to `index.html`.
-
-Responses include `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. Access logging is not enabled.
-Operational HTTP error logs omit the request object, and client IP forwarding headers are removed before requests
-reach the API. The backend deployment must also keep API access logging disabled; configure infrastructure logging
-separately if it is needed. Caddy's persistent volumes hold certificate/configuration state, not an access log.
-
-## Checks
-
-```sh
-npm test
-npm run lint
-npm run build
-```
-
-The unit checks replace API/model interactions with fixtures. Building the frontend does not start or contact the
-backend. Browser checks create temporary files and their own servers; run them separately from the active study:
-
-```sh
-npx playwright install --with-deps chromium
-npm run test:study-browser
-```
-
-The study browser harness uses `../backend/.venv/bin/python` on Linux and `.venv/Scripts/python.exe` on Windows.
-Override it with `STUDY_TEST_PYTHON` when needed. Linux uses Playwright's bundled Chromium; Windows defaults to Edge.
-`PLAYWRIGHT_CHANNEL` overrides the browser channel. The harness uses a temporary SQLite database, workspaces and
-snapshots, replaces its expected chat response and blocks unexpected chat POST requests, so it never calls real AI.
-
-## Continuous integration
-
-`.github/workflows/frontend-ci.yml` runs on pull requests targeting `main`, pushes to `main`, and manual runs
-from GitHub's Actions tab. Three independent jobs run in parallel using Node.js 24 and `npm ci`:
-
-- **Frontend lint** runs `npm run lint`.
-- **Frontend tests** runs `npm test`.
-- **Frontend build** checks TypeScript and creates the production assets with `npm run build`.
-
-The jobs need no backend server, model keys or deployment credentials. Browser checks remain separate because
-the study browser harness requires the sibling backend. This workflow does not deploy the application.
-
-After the workflow has run on GitHub, add **Frontend lint**, **Frontend tests** and **Frontend build** as required
-status checks in this repository's `main` branch ruleset. All three must pass before a pull request can merge.
+The frontend is served by Caddy in the production Docker Compose setup. Domain, HTTPS and deployment steps are documented in the [backend deployment guide](../backend/DEPLOYMENT.md).
