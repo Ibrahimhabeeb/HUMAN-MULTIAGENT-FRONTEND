@@ -1,5 +1,9 @@
 # Secure Coding Room — Frontend
 
+## Participate in the study
+
+To take part in the study, open the [Secure Coding Room](https://securecoding.greengamingexchange.se/).
+
 The frontend is the study interface. Start the backend first by following the [backend README](../backend/README.md), then run the frontend in a second terminal.
 
 ## Requirements
